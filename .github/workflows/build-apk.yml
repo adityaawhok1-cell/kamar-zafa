@@ -39,8 +39,8 @@ jobs:
           P=android/app/src/main/assets/public
           cp suara.js $P/suara.js
           S='<script src="suara.js"></script>'
-          if grep -q "</head>" $P/index.html; then
-            sed -i "s#</head>#$S</head>#" $P/index.html
+          if grep -q "<head" $P/index.html; then
+            sed -i "0,/<head[^>]*>/s##&$S#" $P/index.html
           else
             sed -i "1i $S" $P/index.html
           fi
