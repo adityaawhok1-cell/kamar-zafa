@@ -10,13 +10,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Cek struktur file
-        run: |
-          ls -la
-          test -f package.json || (echo "package.json TIDAK ADA di root repo" && exit 1)
-          test -f capacitor.config.json || (echo "capacitor.config.json TIDAK ADA di root repo" && exit 1)
-          test -f www/index.html || (echo "www/index.html TIDAK ADA" && exit 1)
-
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -35,6 +28,12 @@ jobs:
       - name: Sinkronkan game ke Android
         run: npx cap sync android
 
+      - name: Siapkan Android SDK
+        run: |
+          SM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          yes | $SM --licenses > /dev/null || true
+          $SM "platforms;android-34" "build-tools;34.0.0" > /dev/null || true
+
       - name: Kunci tanda tangan tetap
         run: |
           mkdir -p ~/.android
@@ -44,7 +43,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleDebug --no-daemon --console=plain > ../build.log 2>&1 || { echo "=== PENYEBAB ==="; grep -n -A14 "What went wrong" ../build.log | head -40; echo "=== 25 BARIS TERAKHIR ==="; tail -25 ../build.log; exit 1; }
 
       - name: Unggah APK
         uses: actions/upload-artifact@v4
