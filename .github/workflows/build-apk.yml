@@ -28,19 +28,21 @@ jobs:
       - name: Sinkronkan game ke Android
         run: npx cap sync android
 
-      - name: Siapkan Android SDK
-        run: |
-          SM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
-          yes | $SM --licenses > /dev/null || true
-          $SM "platforms;android-35" "build-tools;35.0.0" > /dev/null || true
-
       - name: Kunci tanda tangan tetap
         run: |
           mkdir -p ~/.android
-          if [ -f signing/debug.keystore ]; then cp signing/debug.keystore ~/.android/debug.keystore; fi
+          if [ -f signing/debug.keystore ]; then
+            cp signing/debug.keystore ~/.android/
+          fi
 
       - name: Build APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --console=plain > ../build.log 2>&1 || { echo "=== PENYEBAB ==="; grep -n -A14 "What went wrong" ../build.log | head -40; echo "=== 25 BARIS TE
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Unggah APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kamar-Zafa-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
