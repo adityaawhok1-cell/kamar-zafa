@@ -34,6 +34,18 @@ jobs:
           Q='<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>'
           sed -i "s#<application#$Q<application#" $F
 
+      - name: Pasang suara.js ke game
+        run: |
+          P=android/app/src/main/assets/public
+          cp suara.js $P/suara.js
+          S='<script src="suara.js"></script>'
+          if grep -q "</head>" $P/index.html; then
+            sed -i "s#</head>#$S</head>#" $P/index.html
+          else
+            sed -i "1i $S" $P/index.html
+          fi
+          grep -c "suara.js" $P/index.html
+
       - name: Kunci tanda tangan tetap
         run: |
           mkdir -p ~/.android
