@@ -28,6 +28,12 @@ jobs:
       - name: Sinkronkan game ke Android
         run: npx cap sync android
 
+      - name: Izinkan Text to Speech
+        run: |
+          F=android/app/src/main/AndroidManifest.xml
+          Q='<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>'
+          sed -i "s#<application#$Q<application#" $F
+
       - name: Kunci tanda tangan tetap
         run: |
           mkdir -p ~/.android
